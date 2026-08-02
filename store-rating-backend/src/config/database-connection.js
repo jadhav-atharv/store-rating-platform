@@ -1,23 +1,23 @@
-import { Sequelize } from "sequelize";
-import dotenv from 'dotenv';
+const dotenv = require('dotenv');
+const { Sequelize } = require('sequelize');
+const { checkEnvVariable } = require('../helpers/check-enviroment-varible.helper');
 dotenv.config();
 
 /**
  * Sequelize instance for MySQL connection.
  */
 const sequelize = new Sequelize(
-    process.env.DB_NAME,
-    process.env.DB_USER,
-    process.env.DB_PASSWORD,
-    {
-        host: process.env.DB_HOST,
-        dialect: process.env.DB_DIALECT,
-        logging: false
-    }
+  checkEnvVariable('DB_NAME'),
+  checkEnvVariable('DB_USER'),
+  checkEnvVariable('DB_PASSWORD'),
+  {
+    host: checkEnvVariable('DB_HOST'),
+    dialect: checkEnvVariable('DB_DIALECT'),
+    logging: false,
+  },
 );
 
-
-async function connectToDatabase() {
+async function databaseConnection() {
   try {
     // Attempt to authenticate the connection to the database
     await sequelize.authenticate();
@@ -28,5 +28,7 @@ async function connectToDatabase() {
   }
 }
 
-export const databaseConnection = { connectToDatabase };
-export default sequelize;
+module.exports = {
+  sequelize,
+  databaseConnection,
+};
