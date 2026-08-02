@@ -1,7 +1,6 @@
-
-import express from 'express';
-import cors from 'cors';
-export function setupMiddlewares(app) {
+const express = require('express');
+const cors = require('cors');
+function setupMiddlewares(app) {
   // CORS middleware (before body parsers)
   app.use(cors());
 
@@ -31,5 +30,6 @@ export function setupMiddlewares(app) {
     }),
   );
 
-//   app.use('/api', routes());
+  //   app.use('/api', routes());
 }
+module.exports = { setupMiddlewares };

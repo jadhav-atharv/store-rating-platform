@@ -1,6 +1,6 @@
-import express from 'express';
-import {databaseConnection} from './config/database-connection.js';
-import { setupMiddlewares } from './middlewares/cors.js';
+const express = require('express');
+const { databaseConnection } = require('./config/database-connection.js');
+const { setupMiddlewares } = require('./middlewares/cors.js');
 
 const server = express();
 const port = process.env.SERVER_PORT || 3000;
@@ -10,7 +10,7 @@ setupMiddlewares(server);
 // Start the server after establishing database connection
 async function startServer() {
   try {
-    await databaseConnection.connectToDatabase();
+    await databaseConnection();
     server.listen(port, () => {
       console.log(`Server running on http://localhost:${port}`);
     });
@@ -22,4 +22,4 @@ async function startServer() {
 
 startServer();
 
-export default server;
+module.exports = server;
