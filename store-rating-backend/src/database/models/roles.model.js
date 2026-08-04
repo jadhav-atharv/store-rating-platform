@@ -1,6 +1,11 @@
 const { DataTypes } = require('sequelize');
 const { sequelize } = require('../../config/database-connection.js');
 
+/**
+ * Role Model
+ * FIX: Added createdAt/updatedAt column name overrides to be consistent
+ * with the users, stores, and ratings models (all use snake_case column names).
+ */
 const Role = sequelize.define(
   'Role',
   {
@@ -18,8 +23,9 @@ const Role = sequelize.define(
   },
   {
     tableName: 'roles',
-
     timestamps: true,
+    createdAt: 'created_at',
+    updatedAt: 'updated_at',
   },
 );
 

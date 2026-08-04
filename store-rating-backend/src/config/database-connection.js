@@ -4,7 +4,8 @@ const { checkEnvVariable } = require('../helpers/check-enviroment-varible.helper
 dotenv.config();
 
 /**
- * Sequelize instance for MySQL connection.
+ * Singleton Sequelize instance for MySQL connection.
+ * Exported for use in models and for connection testing.
  */
 const sequelize = new Sequelize(
   checkEnvVariable('DB_NAME'),
@@ -13,19 +14,20 @@ const sequelize = new Sequelize(
   {
     host: checkEnvVariable('DB_HOST'),
     dialect: checkEnvVariable('DB_DIALECT'),
-    logging: false,
+    logging: process.env.NODE_ENV === 'development' ? console.log : false,
   },
 );
 
+/**
+ * Establish and authenticate the DB connection.
+ * Throws on failure so startServer() can exit the process gracefully.
+ *
+ * @throws {Error} If the database cannot be reached.
+ */
 async function databaseConnection() {
-  try {
-    // Attempt to authenticate the connection to the database
-    await sequelize.authenticate();
-    console.log('MySQL Connection has been established successfully.');
-  } catch (error) {
-    // Catch any errors and log them
-    console.error('Unable to connect to the database:', error);
-  }
+  // FIX: rethrow the error so the server doesn't start with a broken DB connection
+  await sequelize.authenticate();
+  console.log('MySQL connection established successfully.');
 }
 
 module.exports = {

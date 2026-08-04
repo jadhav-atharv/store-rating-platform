@@ -1,0 +1,10 @@
+# Dependencies
+store-rating-backend/node_modules/
+store-rating-frontend/node_modules/
+
+# Environment variables
+store-rating-backend/.env
+store-rating-frontend/.env
+
+store-rating-backend/dist
+store-rating-frontend/dist
