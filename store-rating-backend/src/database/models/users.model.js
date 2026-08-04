@@ -17,7 +17,7 @@ const User = sequelize.define(
       type: DataTypes.STRING(60),
       allowNull: false,
       validate: {
-        len: [20, 60],
+        len: [2, 60],
       },
     },
 
@@ -44,6 +44,12 @@ const User = sequelize.define(
       field: 'role_id',
       type: DataTypes.BIGINT,
       allowNull: false,
+    },
+
+    profileImageUrl: {
+      field: 'profile_image_url',
+      type: DataTypes.STRING(255),
+      allowNull: true,
     },
   },
   {

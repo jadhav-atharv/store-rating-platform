@@ -1,35 +1,70 @@
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
+const routes = require('../routes/index');
+
+/**
+ * Auth-route rate limiter.
+ * Limits login/register to 20 requests per 15 minutes per IP
+ * to mitigate brute-force attacks.
+ */
+const authRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    statusCode: 429,
+    message: 'Too many requests from this IP. Please try again after 15 minutes.',
+    data: null,
+    error: 'RATE_LIMIT_EXCEEDED',
+  },
+});
+
+/**
+ * Configure and attach all application-level middleware.
+ *
+ * @param {import("express").Application} app
+ */
 function setupMiddlewares(app) {
-  // CORS middleware (before body parsers)
-  app.use(cors());
+  // Security headers (HSTS, X-Frame-Options, CSP, etc.)
+  app.use(helmet());
 
-  // Body parsers with increased limits
-  app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+  // CORS — allow only the frontend origin
+  const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173').split(',');
 
-  // Custom JSON parser to skip parsing for GET requests and multipart/form-data
   app.use(
-    express.urlencoded({
-      extended: true,
-      limit: '50mb',
+    cors({
+      origin: (origin, callback) => {
+        // Allow requests with no origin (server-to-server, curl)
+        if (!origin || allowedOrigins.includes(origin)) {
+          return callback(null, true);
+        }
+        return callback(new Error(`CORS: origin ${origin} not allowed.`));
+      },
+      credentials: true,
     }),
   );
 
-  // Custom JSON parser to skip parsing for GET requests and multipart/form-data
+  // Body parsers — limit set to 10 kb (was 50 mb — excessive and a DoS risk)
+  app.use(express.urlencoded({ extended: true, limit: '10kb' }));
   app.use(
     express.json({
-      limit: '50mb',
+      limit: '10kb',
       type: (req) => {
-        // Do NOT parse JSON for GET requests
         if (req.method === 'GET') return false;
-        if (req.headers['content-type']?.includes('multipart/form-data')) {
-          return false;
-        }
+        if (req.headers['content-type']?.includes('multipart/form-data')) return false;
         return true;
       },
     }),
   );
 
-  //   app.use('/api', routes());
+  // Apply rate limiter only to auth endpoints
+  app.use('/api/v1/auth', authRateLimiter);
+
+  // Mount versioned API routes
+  app.use('/api', routes());
 }
+
 module.exports = { setupMiddlewares };

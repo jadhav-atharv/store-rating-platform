@@ -1,21 +1,29 @@
 const bcrypt = require('bcrypt');
 const { checkEnvVariable } = require('./check-enviroment-varible.helper');
 
-const SALT_ROUNDS = Number(checkEnvVariable('BCRYPT_SALT_ROUNDS'));
+/**
+ * Get bcrypt salt rounds from environment.
+ * Read lazily (inside function) to ensure dotenv has already been loaded
+ * before this module is first used.
+ *
+ * @returns {number}
+ */
+const getSaltRounds = () => Number(checkEnvVariable('BCRYPT_SALT_ROUNDS'));
 
 /**
- * Hash a plain text password.
+ * Hash a plain text password using bcrypt (min 10 salt rounds enforced).
  *
  * @async
  * @param {string} plainPassword - Plain text password.
  * @returns {Promise<string>} Hashed password.
  */
 const hashPassword = async (plainPassword) => {
-  return bcrypt.hash(plainPassword, SALT_ROUNDS);
+  const rounds = Math.max(getSaltRounds(), 10); // never allow < 10 rounds
+  return bcrypt.hash(plainPassword, rounds);
 };
 
 /**
- * Compare a plain text password with a hashed password.
+ * Compare a plain text password with a bcrypt hash.
  *
  * @async
  * @param {string} plainPassword - Plain text password.
